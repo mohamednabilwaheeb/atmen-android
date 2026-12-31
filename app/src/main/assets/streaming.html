@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>اطمئن</title>
+<title>Atmen</title>
 <style>
  :root{--bg:#0f1115;--card:#1a1d24;--txt:#f0f2f5;--sub:#9aa3b2;--accent:#2e7d5b;--accent2:#1f6feb;--danger:#c0392b;--line:#2a2e38}
  *{box-sizing:border-box}
@@ -20,7 +20,7 @@
  .toggle{background:#262a33}.toggle.on{background:var(--accent)}.talk.on{background:var(--danger)}
  video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover}
  .status{font-size:14px;color:var(--sub);text-align:center;margin:12px 0;min-height:20px}
- .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#555;margin-left:6px;vertical-align:middle}
+ .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#555;margin-right:6px;vertical-align:middle}
  .dot.ok{background:#2ecc71}.dot.wait{background:#e0a106}
  .hide{display:none}
  .note:empty{display:none}
@@ -32,18 +32,18 @@
 <div class="wrap">
 
  <div id="setup">
-   <h1 id="title">اطمئن</h1>
-   <p class="sub" id="desc">اكتب الكود السري.</p>
+   <h1 id="title">Atmen</h1>
+   <p class="sub" id="desc"></p>
    <div class="card">
-     <label>الكود السري</label>
-     <input id="code" placeholder="٨ حروف أو أرقام على الأقل" autocomplete="off" autocapitalize="off">
-     <button id="go" class="b-view" style="margin-top:14px">دخول</button>
+     <label>Code secret</label>
+     <input id="code" inputmode="numeric" maxlength="8" placeholder="8 chiffres" autocomplete="off" autocapitalize="off">
+     <button id="go" class="b-view" style="margin-top:14px">Entrer</button>
    </div>
    <div class="note" id="setupNote"></div>
  </div>
 
  <div id="camRun" class="hide">
-   <h1>📷 جهاز البيت</h1>
+   <h1>📷 Appareil maison</h1>
    <div class="status"><span id="camDot" class="dot wait"></span> <span id="camStat"></span></div>
    <audio id="talkback" autoplay playsinline></audio>
  </div>
@@ -52,12 +52,12 @@
    <div class="status"><span id="viewDot" class="dot wait"></span> <span id="viewStat">...</span></div>
    <video id="remote" playsinline autoplay></video>
    <div class="row">
-     <button id="btnSee" class="toggle on">👁️ شايف</button>
-     <button id="btnHear" class="toggle on">🔊 سامع</button>
+     <button id="btnSee" class="toggle on">👁️ Vidéo</button>
+     <button id="btnHear" class="toggle on">🔊 Son</button>
    </div>
    <div class="row">
-     <button id="btnTalk" class="talk toggle">🎤 اتكلّم</button>
-     <button id="btnFlip" class="toggle">🔄 اقلب الكاميرا</button>
+     <button id="btnTalk" class="talk toggle">🎤 Parler</button>
+     <button id="btnFlip" class="toggle">🔄 Caméra</button>
    </div>
  </div>
 
@@ -73,14 +73,14 @@ let role=(location.hash||"").replace("#","")||"viewer";
 let ws=null,pc=null,localStream=null,micStream=null,facing="environment",code="";
 let seeOn=true,hearOn=true,talkOn=false;
 
-if(role==="home"){ $("title").textContent="📷 جهاز البيت"; $("desc").textContent=""; $("go").textContent="تشغيل"; $("go").className="b-cam"; }
-else { $("title").textContent="👁️ المتابعة"; $("desc").textContent="اكتب نفس الكود اللي في جهاز البيت."; }
+if(role==="home"){ $("title").textContent="📷 Appareil maison"; $("desc").textContent=""; $("go").textContent="Démarrer"; $("go").className="b-cam"; }
+else { $("title").textContent="👁️ Suivi"; $("desc").textContent="Saisissez le même code que sur l'appareil maison."; }
 
 try{ const saved=localStorage.getItem("atmen_code"); if(saved) $("code").value=saved; }catch(e){}
 
 $("go").onclick=()=>{
   code=$("code").value.trim();
-  if(code.length<8){ $("setupNote").textContent="الكود لازم ٨ حروف أو أرقام على الأقل"; return; }
+  if(code.length<8){ $("setupNote").textContent="Le code doit contenir 8 chiffres"; return; }
   if(app) app.saveCode(code,role);
   try{ localStorage.setItem("atmen_code",code); }catch(e){}
   connect();
@@ -91,16 +91,16 @@ function show(id){ ["setup","camRun","viewRun"].forEach(x=>$(x).classList.toggle
 function connect(){
   show(role==="home"?"camRun":"viewRun");
   const st=role==="home"?"camStat":"viewStat", dt=role==="home"?"camDot":"viewDot";
-  $(st).textContent=role==="home"?"":"بيتصل بالسيرفر... (أول مرة ممكن ياخد دقيقة)";
+  $(st).textContent=role==="home"?"":"Connexion au serveur… (la première fois peut prendre une minute)";
   ws=new WebSocket(SERVER);
-  ws.onopen=()=>{ ws.send(JSON.stringify({type:"join",room:code,role:role})); $(st).textContent=role==="home"?"":"مستني جهاز البيت..."; $(dt).className="dot ok"; };
-  ws.onclose=ev=>{ handlePeerLeft(); $(st).textContent="الاتصال اتقطع"; $(dt).className="dot"; if(ev.code!==4000) setTimeout(connect,5000); };
-  ws.onerror=()=>{ $(st).textContent="خطأ في الاتصال بالسيرفر"; $(dt).className="dot"; };
+  ws.onopen=()=>{ ws.send(JSON.stringify({type:"join",room:code,role:role})); $(st).textContent=role==="home"?"":"En attente de l'appareil maison…"; $(dt).className="dot ok"; };
+  ws.onclose=ev=>{ handlePeerLeft(); $(st).textContent="Connexion perdue"; $(dt).className="dot"; if(ev.code!==4000) setTimeout(connect,5000); };
+  ws.onerror=()=>{ $(st).textContent="Erreur de connexion au serveur"; $(dt).className="dot"; };
   ws.onmessage=async ev=>{
     let m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
-    if(m.type==="joined"){ if(m.ice) ICE={iceServers:m.ice}; if(role==="viewer"){ if(m.peer) startViewer(); else $(st).textContent="بيصحّي جهاز البيت..."; } return; }
+    if(m.type==="joined"){ if(m.ice) ICE={iceServers:m.ice}; if(role==="viewer"){ if(m.peer) startViewer(); else $(st).textContent="Réveil de l'appareil maison…"; } return; }
     if(m.type==="peer-joined"){ if(role==="viewer"){ handlePeerLeft(); startViewer(); } return; }
-    if(m.type==="wake-result"){ if(!m.ok) $(st).textContent="الإشارة الصامتة مش متظبطة — افتح التطبيق على جهاز البيت"; return; }
+    if(m.type==="wake-result"){ if(!m.ok) $(st).textContent="Réveil impossible — ouvrez l'application sur l'appareil maison"; return; }
     if(m.type==="peer-left"){ handlePeerLeft(); return; }
     if(m.type==="offer"){ if(role==="home") await homeOnOffer(m.sdp); return; }
     if(m.type==="answer"){ if(pc){ await pc.setRemoteDescription(m.sdp); await flush(); } return; }
@@ -117,11 +117,11 @@ async function startViewer(){
   if(pc||starting) return;
   starting=true;
   seeOn=hearOn=true; talkOn=false; $("btnSee").classList.add("on"); $("btnHear").classList.add("on"); $("btnTalk").classList.remove("on"); $("remote").style.visibility="visible";
-  $("viewStat").textContent="بيفتح القناة...";
+  $("viewStat").textContent="Ouverture…";
   try{ micStream=await navigator.mediaDevices.getUserMedia({audio:true}); micStream.getAudioTracks().forEach(t=>t.enabled=false); }catch(e){ micStream=null; }
   pc=new RTCPeerConnection(ICE); starting=false; watch(pc);
   pc.onicecandidate=e=>{ if(e.candidate) sendSig({type:"ice",candidate:e.candidate}); };
-  pc.ontrack=e=>{ const v=$("remote"); v.srcObject=e.streams[0]; v.muted=!hearOn; v.play().catch(()=>{}); $("viewStat").textContent="متصل ✓"; $("viewDot").className="dot ok"; };
+  pc.ontrack=e=>{ const v=$("remote"); v.srcObject=e.streams[0]; v.muted=!hearOn; v.play().catch(()=>{}); $("viewStat").textContent="Connecté ✓"; $("viewDot").className="dot ok"; };
   if(micStream) micStream.getTracks().forEach(t=>pc.addTrack(t,micStream)); else pc.addTransceiver("audio",{direction:"recvonly"});
   pc.addTransceiver("video",{direction:"recvonly"});
   const offer=await pc.createOffer();
@@ -136,7 +136,7 @@ async function homeOnOffer(sdp){
   try{ const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
     if(mine!==session){ s.getTracks().forEach(t=>t.stop()); return; } // المتابع خرج والكاميرا لسه بتفتح
     localStream=s; }
-  catch(e){ $("camStat").textContent="مش قادر يفتح الكاميرا/المايك"; return; }
+  catch(e){ $("camStat").textContent="Impossible d'ouvrir la caméra ou le micro"; return; }
   pc=new RTCPeerConnection(ICE); watch(pc);
   pc.onicecandidate=e=>{ if(e.candidate) sendSig({type:"ice",candidate:e.candidate}); };
   pc.ontrack=e=>{ $("talkback").srcObject=e.streams[0]; };
@@ -158,7 +158,7 @@ function handlePeerLeft(){
     if(app) app.sessionEnded();
   } else {
     if(pc){ pc.close(); pc=null; }
-    $("viewStat").textContent="جهاز البيت خرج"; $("viewDot").className="dot wait";
+    $("viewStat").textContent="L'appareil maison s'est déconnecté"; $("viewDot").className="dot wait";
   }
 }
 
@@ -176,11 +176,11 @@ function handleCmd(c){ if(c==="flip")flipCamera(); else if(c==="v0")setTrack("vi
 
 $("btnSee").onclick=()=>{ seeOn=!seeOn; $("btnSee").classList.toggle("on",seeOn); $("remote").style.visibility=seeOn?"visible":"hidden"; sendSig({type:"cmd",c:seeOn?"v1":"v0"}); };
 $("btnHear").onclick=()=>{ hearOn=!hearOn; $("btnHear").classList.toggle("on",hearOn); $("remote").muted=!hearOn; sendSig({type:"cmd",c:hearOn?"a1":"a0"}); };
-$("btnTalk").onclick=()=>{ if(!micStream){ alert("مفيش إذن للمايك"); return; } talkOn=!talkOn; $("btnTalk").classList.toggle("on",talkOn); micStream.getAudioTracks().forEach(t=>t.enabled=talkOn); };
+$("btnTalk").onclick=()=>{ if(!micStream){ alert("Micro non autorisé"); return; } talkOn=!talkOn; $("btnTalk").classList.toggle("on",talkOn); micStream.getAudioTracks().forEach(t=>t.enabled=talkOn); };
 $("btnFlip").onclick=()=>sendSig({type:"cmd",c:"flip"});
 // جهاز البيت لما يصحى بالإشارة بيدخل لوحده
 if(app){ const c=app.getCode(); if(c) $("code").value=c; if(app.isWake() && c){ code=c; connect(); } }
-if(role==="home" && !$("code").value){ const a="abcdefghjkmnpqrstuvwxyz23456789"; $("code").value=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>a[x%a.length]).join(""); }
+if(role==="home" && !/^\d{8}$/.test($("code").value)){ $("code").value=String(crypto.getRandomValues(new Uint32Array(1))[0]%100000000).padStart(8,"0"); }
 </script>
 </body>
 </html>
