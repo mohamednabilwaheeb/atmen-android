@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اطمئن</title>
+<style>
+ :root{--bg:#0f1115;--card:#1a1d24;--txt:#f0f2f5;--sub:#9aa3b2;--accent:#2e7d5b;--accent2:#1f6feb;--danger:#c0392b;--line:#2a2e38}
+ *{box-sizing:border-box}
+ body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+ .wrap{max-width:560px;margin:0 auto;padding:18px}
+ h1{font-size:22px;margin:6px 0}
+ p.sub{color:var(--sub);font-size:14px;line-height:1.7;margin:4px 0 16px}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:10px 0}
+ input{width:100%;font-size:18px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b0d11;color:var(--txt);text-align:center;letter-spacing:2px}
+ label{display:block;color:var(--sub);font-size:13px;margin:0 0 8px}
+ button{font-family:inherit;font-size:17px;border:none;border-radius:12px;padding:15px;width:100%;color:#fff;cursor:pointer}
+ .b-cam{background:var(--accent)}.b-view{background:var(--accent2)}
+ .row{display:flex;gap:10px;margin-top:12px}.row button{flex:1}
+ .toggle{background:#262a33}.toggle.on{background:var(--accent)}.talk.on{background:var(--danger)}
+ video{width:100%;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover}
+ .status{font-size:14px;color:var(--sub);text-align:center;margin:12px 0;min-height:20px}
+ .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#555;margin-left:6px;vertical-align:middle}
+ .dot.ok{background:#2ecc71}.dot.wait{background:#e0a106}
+ .hide{display:none}
+ .note{font-size:12px;color:var(--sub);background:#14171d;border-radius:10px;padding:10px;margin-top:12px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+ <div id="setup">
+   <h1 id="title">اطمئن</h1>
+   <p class="sub" id="desc">اكتب الكود السري.</p>
+   <div class="card">
+     <label>الكود السري</label>
+     <input id="code" placeholder="مثال: family7788" autocomplete="off" autocapitalize="off">
+     <button id="go" class="b-view" style="margin-top:14px">دخول</button>
+   </div>
+   <div class="note" id="setupNote"></div>
+ </div>
+
+ <div id="camRun" class="hide">
+   <h1>📷 جهاز البيت</h1>
+   <div class="status"><span id="camDot" class="dot wait"></span> <span id="camStat">...</span></div>
+   <div class="card"><p class="sub" id="camInfo" style="margin:0">مستني الدخول — الكاميرا هتفتح وقت ما حد يدخل بس.</p></div>
+   <audio id="talkback" autoplay playsinline></audio>
+ </div>
+
+ <div id="viewRun" class="hide">
+   <div class="status"><span id="viewDot" class="dot wait"></span> <span id="viewStat">...</span></div>
+   <video id="remote" playsinline autoplay></video>
+   <div class="row">
+     <button id="btnSee" class="toggle on">👁️ شايف</button>
+     <button id="btnHear" class="toggle on">🔊 سامع</button>
+   </div>
+   <div class="row">
+     <button id="btnTalk" class="talk toggle">🎤 اتكلّم</button>
+     <button id="btnFlip" class="toggle">🔄 اقلب الكاميرا</button>
+   </div>
+ </div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SERVER="wss://atmen-server.onrender.com";
+const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+let role=(location.hash||"").replace("#","")||"viewer";
+let ws=null,pc=null,localStream=null,micStream=null,facing="environment",code="";
+let seeOn=true,hearOn=true,talkOn=false;
+
+if(role==="home"){ $("title").textContent="📷 جهاز البيت"; $("desc").textContent="اكتب كود سري وسيبه شغّال."; $("go").textContent="تشغيل"; $("go").className="b-cam"; $("setupNote").textContent="الكاميرا مش هتفتح غير وقت ما تدخل من موبايلك."; }
+else { $("title").textContent="👁️ المتابعة"; $("desc").textContent="اكتب نفس الكود اللي في جهاز البيت."; }
+
+try{ const saved=localStorage.getItem("atmen_code"); if(saved) $("code").value=saved; }catch(e){}
+
+$("go").onclick=()=>{
+  code=$("code").value.trim();
+  if(code.length<4){ alert("اكتب كود 4 حروف/أرقام على الأقل"); return; }
+  try{ localStorage.setItem("atmen_code",code); }catch(e){}
+  connect();
+};
+
+function show(id){ ["setup","camRun","viewRun"].forEach(x=>$(x).classList.toggle("hide",x!==id)); }
+
+function connect(){
+  show(role==="home"?"camRun":"viewRun");
+  const st=role==="home"?"camStat":"viewStat", dt=role==="home"?"camDot":"viewDot";
+  $(st).textContent="بيتصل بالسيرفر...";
+  ws=new WebSocket(SERVER);
+  ws.onopen=()=>{ ws.send(JSON.stringify({type:"join",room:code,role:role})); $(st).textContent=role==="home"?"جاهز ومستني الدخول":"مستني جهاز البيت..."; $(dt).className="dot ok"; };
+  ws.onclose=()=>{ $(st).textContent="الاتصال اتقطع"; $(dt).className="dot"; };
+  ws.onerror=()=>{ $(st).textContent="خطأ في الاتصال بالسيرفر"; $(dt).className="dot"; };
+  ws.onmessage=async ev=>{
+    let m; try{ m=JSON.parse(ev.data); }catch(e){ return; }
+    if(m.type==="full"){ $(st).textContent="فيه اتنين متصلين بالكود ده بالفعل"; return; }
+    if(m.type==="peer-joined"){ if(role==="viewer") startViewer(); return; }
+    if(m.type==="joined"){ if(role==="viewer" && m.peers>=2) startViewer(); return; }
+    if(m.type==="peer-left"){ handlePeerLeft(); return; }
+    if(m.type==="offer"){ if(role==="home") await homeOnOffer(m.sdp); return; }
+    if(m.type==="answer"){ if(pc) await pc.setRemoteDescription(m.sdp); return; }
+    if(m.type==="ice"){ if(pc && m.candidate) try{ await pc.addIceCandidate(m.candidate); }catch(e){} return; }
+    if(m.type==="cmd"){ if(role==="home") handleCmd(m.c); return; }
+  };
+}
+function sendSig(o){ if(ws && ws.readyState===1) ws.send(JSON.stringify(o)); }
+
+async function startViewer(){
+  if(pc) return;
+  $("viewStat").textContent="بيفتح القناة...";
+  try{ micStream=await navigator.mediaDevices.getUserMedia({audio:true}); micStream.getAudioTracks().forEach(t=>t.enabled=false); }catch(e){ micStream=null; }
+  pc=new RTCPeerConnection(ICE);
+  pc.onicecandidate=e=>{ if(e.candidate) sendSig({type:"ice",candidate:e.candidate}); };
+  pc.ontrack=e=>{ const v=$("remote"); v.srcObject=e.streams[0]; v.muted=!hearOn; v.play().catch(()=>{}); $("viewStat").textContent="متصل ✓"; $("viewDot").className="dot ok"; };
+  if(micStream) micStream.getTracks().forEach(t=>pc.addTrack(t,micStream));
+  const offer=await pc.createOffer({offerToReceiveVideo:true,offerToReceiveAudio:true});
+  await pc.setLocalDescription(offer);
+  sendSig({type:"offer",sdp:pc.localDescription});
+}
+
+async function homeOnOffer(sdp){
+  try{ localStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true}); }
+  catch(e){ $("camStat").textContent="مش قادر يفتح الكاميرا/المايك"; return; }
+  pc=new RTCPeerConnection(ICE);
+  pc.onicecandidate=e=>{ if(e.candidate) sendSig({type:"ice",candidate:e.candidate}); };
+  pc.ontrack=e=>{ $("talkback").srcObject=e.streams[0]; };
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  await pc.setRemoteDescription(sdp);
+  const ans=await pc.createAnswer();
+  await pc.setLocalDescription(ans);
+  sendSig({type:"answer",sdp:pc.localDescription});
+  $("camStat").textContent="🔴 حد بيتابع دلوقتي"; $("camInfo").textContent="الكاميرا شغّالة دلوقتي لأن حد داخل.";
+}
+
+function handlePeerLeft(){
+  if(role==="home"){
+    if(pc){ pc.close(); pc=null; }
+    if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
+    $("camStat").textContent="جاهز ومستني الدخول"; $("camInfo").textContent="مستني الدخول — الكاميرا هتفتح وقت ما حد يدخل بس.";
+  } else {
+    if(pc){ pc.close(); pc=null; }
+    $("viewStat").textContent="جهاز البيت خرج"; $("viewDot").className="dot wait";
+  }
+}
+
+function setTrack(kind,on){ if(localStream) localStream.getTracks().filter(t=>t.kind===kind).forEach(t=>t.enabled=on); }
+async function flipCamera(){
+  facing=facing==="environment"?"user":"environment";
+  try{
+    const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});
+    const nt=ns.getVideoTracks()[0], old=localStream.getVideoTracks()[0];
+    const s=pc.getSenders().find(x=>x.track&&x.track.kind==="video"); if(s) await s.replaceTrack(nt);
+    if(old){ localStream.removeTrack(old); old.stop(); } localStream.addTrack(nt);
+  }catch(e){}
+}
+function handleCmd(c){ if(c==="flip")flipCamera(); else if(c==="v0")setTrack("video",false); else if(c==="v1")setTrack("video",true); else if(c==="a0")setTrack("audio",false); else if(c==="a1")setTrack("audio",true); }
+
+$("btnSee").onclick=()=>{ seeOn=!seeOn; $("btnSee").classList.toggle("on",seeOn); $("remote").style.visibility=seeOn?"visible":"hidden"; sendSig({type:"cmd",c:seeOn?"v1":"v0"}); };
+$("btnHear").onclick=()=>{ hearOn=!hearOn; $("btnHear").classList.toggle("on",hearOn); $("remote").muted=!hearOn; sendSig({type:"cmd",c:hearOn?"a1":"a0"}); };
+$("btnTalk").onclick=()=>{ if(!micStream){ alert("مفيش إذن للمايك"); return; } talkOn=!talkOn; $("btnTalk").classList.toggle("on",talkOn); micStream.getAudioTracks().forEach(t=>t.enabled=talkOn); };
+$("btnFlip").onclick=()=>sendSig({type:"cmd",c:"flip"});
+</script>
+</body>
+</html>
