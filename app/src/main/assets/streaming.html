@@ -43,7 +43,7 @@
  </div>
 
  <div id="camRun" class="hide">
-   <h1>📷 Appareil maison</h1>
+   <h1>Appareil maison</h1>
    <div class="status"><span id="camDot" class="dot wait"></span> <span id="camStat"></span></div>
    <audio id="talkback" autoplay playsinline></audio>
  </div>
@@ -52,12 +52,12 @@
    <div class="status"><span id="viewDot" class="dot wait"></span> <span id="viewStat">...</span></div>
    <video id="remote" playsinline autoplay></video>
    <div class="row">
-     <button id="btnSee" class="toggle on">👁️ Vidéo</button>
+     <button id="btnSee" class="toggle on">Vidéo</button>
      <button id="btnHear" class="toggle on">🔊 Son</button>
    </div>
    <div class="row">
      <button id="btnTalk" class="talk toggle">🎤 Parler</button>
-     <button id="btnFlip" class="toggle">🔄 Caméra</button>
+     <button id="btnFlip" class="toggle">🔄 Inverser</button>
    </div>
  </div>
 
@@ -73,8 +73,8 @@ let role=(location.hash||"").replace("#","")||"viewer";
 let ws=null,pc=null,localStream=null,micStream=null,facing="environment",code="";
 let seeOn=true,hearOn=true,talkOn=false;
 
-if(role==="home"){ $("title").textContent="📷 Appareil maison"; $("desc").textContent=""; $("go").textContent="Démarrer"; $("go").className="b-cam"; }
-else { $("title").textContent="👁️ Suivi"; $("desc").textContent="Saisissez le même code que sur l'appareil maison."; }
+if(role==="home"){ $("title").textContent="Appareil maison"; $("desc").textContent=""; $("go").textContent="Démarrer"; $("go").className="b-cam"; }
+else { $("title").textContent="Suivi"; $("desc").textContent="Saisissez le même code que sur l'appareil maison."; }
 
 try{ const saved=localStorage.getItem("atmen_code"); if(saved) $("code").value=saved; }catch(e){}
 
@@ -136,7 +136,7 @@ async function homeOnOffer(sdp){
   try{ const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
     if(mine!==session){ s.getTracks().forEach(t=>t.stop()); return; } // المتابع خرج والكاميرا لسه بتفتح
     localStream=s; }
-  catch(e){ $("camStat").textContent="Impossible d'ouvrir la caméra ou le micro"; return; }
+  catch(e){ $("camStat").textContent="Impossible de démarrer. Vérifiez les autorisations"; return; }
   pc=new RTCPeerConnection(ICE); watch(pc);
   pc.onicecandidate=e=>{ if(e.candidate) sendSig({type:"ice",candidate:e.candidate}); };
   pc.ontrack=e=>{ $("talkback").srcObject=e.streams[0]; };
