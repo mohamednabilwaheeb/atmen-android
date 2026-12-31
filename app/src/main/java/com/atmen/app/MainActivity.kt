@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
         val camOk = result[Manifest.permission.CAMERA] == true
         val micOk = result[Manifest.permission.RECORD_AUDIO] == true
         if (camOk && micOk) launchStream()
-        else Toast.makeText(this, "لازم تسمح بالكاميرا والمايك", Toast.LENGTH_LONG).show()
+        else Toast.makeText(this, "Veuillez autoriser la caméra et le micro", Toast.LENGTH_LONG).show()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,7 +55,7 @@ class MainActivity : AppCompatActivity() {
     /** جهاز البيت محتاج إذنين عشان يصحى وهو مقفول */
     private fun homeReady(): Boolean {
         if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "فعّل «الظهور فوق التطبيقات» لاطمئن وارجع", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Activez « Superposition aux autres applis » pour Atmen, puis revenez", Toast.LENGTH_LONG).show()
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             return false
         }
@@ -70,7 +70,7 @@ class MainActivity : AppCompatActivity() {
     /** مرة واحدة بس: السماح لاطمئن يحدّث نفسه */
     private fun canUpdate(): Boolean {
         if (packageManager.canRequestPackageInstalls()) return true
-        Toast.makeText(this, "فعّل «السماح من هذا المصدر» عشان التحديث التلقائي", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, "Activez « Autoriser cette source » pour les mises à jour automatiques", Toast.LENGTH_LONG).show()
         startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
         return false
     }
