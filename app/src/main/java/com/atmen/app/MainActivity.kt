@@ -3,7 +3,9 @@ package com.atmen.app
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,9 +38,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun perms(): Array<String> {
         val l = mutableListOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            l.add(Manifest.permission.POST_NOTIFICATIONS)
-        }
         return l.toTypedArray()
     }
 
@@ -52,7 +51,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** جهاز البيت محتاج إذنين عشان يصحى وهو مقفول */
+    private fun homeReady(): Boolean {
+        if (!Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, "فعّل «الظهور فوق التطبيقات» لاطمئن وارجع", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            return false
+        }
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+            return false
+        }
+        return true
+    }
+
     private fun launchStream() {
+        if (pendingRole == "home" && !homeReady()) return
         val i = Intent(this, StreamActivity::class.java)
         i.putExtra("role", pendingRole)
         startActivity(i)
