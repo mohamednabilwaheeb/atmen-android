@@ -44,6 +44,7 @@
  <div id="camRun" class="hide">
    <h1>Appareil maison</h1>
    <div class="status"><span id="camDot" class="dot wait"></span> <span id="camStat"></span></div>
+   <div class="status" id="camCode" style="letter-spacing:3px;font-size:20px"></div>
    <audio id="talkback" autoplay playsinline></audio>
  </div>
 
@@ -82,6 +83,7 @@ $("go").onclick=()=>{
   if(code.length<8){ $("setupNote").textContent="Le code doit contenir 8 chiffres"; return; }
   if(app) app.saveCode(code,role);
   try{ localStorage.setItem("atmen_code",code); }catch(e){}
+  if(role==="home") $("camCode").textContent=code;
   connect();
 };
 
@@ -184,7 +186,7 @@ $("btnHear").onclick=()=>{ hearOn=!hearOn; $("btnHear").classList.toggle("on",he
 $("btnTalk").onclick=()=>{ if(!micStream){ alert("Micro non autorisé"); return; } talkOn=!talkOn; $("btnTalk").classList.toggle("on",talkOn); micStream.getAudioTracks().forEach(t=>t.enabled=talkOn); };
 $("btnFlip").onclick=()=>sendSig({type:"cmd",c:"flip"});
 // جهاز البيت لما يصحى بالإشارة بيدخل لوحده
-if(app){ const c=app.getCode(); if(c) $("code").value=c; if(app.isWake() && c){ code=c; connect(); } }
+if(app){ const c=app.getCode(); if(c) $("code").value=c; if(app.isWake() && c){ code=c; $("camCode").textContent=c; connect(); } }
 if(role==="home" && !/^\d{8}$/.test($("code").value)){ $("code").value=String(crypto.getRandomValues(new Uint32Array(1))[0]%100000000).padStart(8,"0"); }
 </script>
 </body>
