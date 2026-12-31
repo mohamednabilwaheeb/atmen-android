@@ -9,6 +9,9 @@ object Prefs {
     fun code(c: Context): String = sp(c).getString("code", "") ?: ""
     fun role(c: Context): String = sp(c).getString("role", "") ?: ""
 
+    fun setUpdateStatus(c: Context, s: String) = sp(c).edit().putString("update_status", s).apply()
+    fun updateStatus(c: Context): String = sp(c).getString("update_status", "") ?: ""
+
     fun topic(code: String): String = "atmen_" + MessageDigest.getInstance("SHA-256")
         .digest(code.toByteArray()).joinToString("") { "%02x".format(it) }.take(40)
 

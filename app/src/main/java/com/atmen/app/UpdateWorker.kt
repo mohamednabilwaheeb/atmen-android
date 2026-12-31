@@ -30,6 +30,10 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
         val c = applicationContext
         if (StreamActivity.active) return Result.retry() // منقفلش التطبيق وسط متابعة
         return try {
+            if (!c.packageManager.canRequestPackageInstalls()) {
+                Prefs.setUpdateStatus(c, "Activez « Autoriser cette source » dans les paramètres pour les mises à jour")
+                return Result.failure()
+            }
             val release = JSONObject(open(LATEST).inputStream.bufferedReader().use { it.readText() })
             val remote = release.getString("tag_name").removePrefix("v").toLong()
             val info = c.packageManager.getPackageInfo(c.packageName, 0)
@@ -39,10 +43,14 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
                 val apk = File(c.cacheDir, "update.apk")
                 open(url).inputStream.use { input -> apk.outputStream().use { input.copyTo(it) } }
                 if (StreamActivity.active) return Result.retry()
+                Prefs.setUpdateStatus(c, "Installation de la mise à jour v$remote…")
                 install(c, apk)
+            } else {
+                Prefs.setUpdateStatus(c, "À jour (v$local)")
             }
             Result.success()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Prefs.setUpdateStatus(c, "Échec de la vérification : ${e.message ?: e.javaClass.simpleName}")
             Result.retry()
         }
     }

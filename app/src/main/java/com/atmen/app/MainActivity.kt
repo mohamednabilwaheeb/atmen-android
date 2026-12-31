@@ -11,6 +11,9 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Observer
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.atmen.app.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -35,6 +38,17 @@ class MainActivity : AppCompatActivity() {
         b.btnCam.setOnClickListener { pendingRole = "home"; ensurePerms() }
         b.btnView.setOnClickListener { pendingRole = "viewer"; ensurePerms() }
         UpdateWorker.schedule(this)
+        showUpdateStatus()
+        b.txtUpdate.text = "Vérification de la mise à jour…"
+        WorkManager.getInstance(this).getWorkInfosForUniqueWorkLiveData("update-now")
+            .observe(this, Observer { infos ->
+                if (infos.any { it.state.isFinished }) showUpdateStatus()
+            })
+    }
+
+    private fun showUpdateStatus() {
+        val s = Prefs.updateStatus(this)
+        if (s.isNotEmpty()) b.txtUpdate.text = s
     }
 
     private fun perms(): Array<String> {
