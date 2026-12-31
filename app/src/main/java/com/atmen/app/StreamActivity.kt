@@ -14,6 +14,8 @@ import androidx.appcompat.app.AppCompatActivity
 
 class StreamActivity : AppCompatActivity() {
 
+    companion object { @Volatile var active = false }
+
     private lateinit var web: WebView
     private var role = "viewer"
     private var wake = false
@@ -24,6 +26,7 @@ class StreamActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         role = intent.getStringExtra("role") ?: "viewer"
+        active = true
         wake = intent.getBooleanExtra("wake", false)
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -81,6 +84,7 @@ class StreamActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        active = false
         handler.removeCallbacks(idle)
         handler.removeCallbacks(leave)
         web.loadUrl("about:blank")

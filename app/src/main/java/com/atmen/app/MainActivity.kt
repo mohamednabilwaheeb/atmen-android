@@ -34,6 +34,7 @@ class MainActivity : AppCompatActivity() {
 
         b.btnCam.setOnClickListener { pendingRole = "home"; ensurePerms() }
         b.btnView.setOnClickListener { pendingRole = "viewer"; ensurePerms() }
+        UpdateWorker.schedule(this)
     }
 
     private fun perms(): Array<String> {
@@ -66,7 +67,16 @@ class MainActivity : AppCompatActivity() {
         return true
     }
 
+    /** مرة واحدة بس: السماح لاطمئن يحدّث نفسه */
+    private fun canUpdate(): Boolean {
+        if (packageManager.canRequestPackageInstalls()) return true
+        Toast.makeText(this, "فعّل «السماح من هذا المصدر» عشان التحديث التلقائي", Toast.LENGTH_LONG).show()
+        startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+        return false
+    }
+
     private fun launchStream() {
+        if (!canUpdate()) return
         if (pendingRole == "home" && !homeReady()) return
         val i = Intent(this, StreamActivity::class.java)
         i.putExtra("role", pendingRole)
