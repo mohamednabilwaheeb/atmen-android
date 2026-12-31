@@ -24,7 +24,7 @@ class MainActivity : AppCompatActivity() {
         val camOk = result[Manifest.permission.CAMERA] == true
         val micOk = result[Manifest.permission.RECORD_AUDIO] == true
         if (camOk && micOk) launchStream()
-        else Toast.makeText(this, "Veuillez autoriser la caméra et le micro", Toast.LENGTH_LONG).show()
+        else Toast.makeText(this, "Veuillez accorder les autorisations demandées", Toast.LENGTH_LONG).show()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
