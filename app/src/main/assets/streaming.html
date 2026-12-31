@@ -24,7 +24,6 @@
  .dot.ok{background:#2ecc71}.dot.wait{background:#e0a106}
  .hide{display:none}
  .note:empty{display:none}
- #camDot{display:none}
  .note{font-size:12px;color:var(--sub);background:#14171d;border-radius:10px;padding:10px;margin-top:12px;line-height:1.8}
 </style>
 </head>
@@ -173,6 +172,12 @@ async function flipCamera(){
   }catch(e){}
 }
 function handleCmd(c){ if(c==="flip")flipCamera(); else if(c==="v0")setTrack("video",false); else if(c==="v1")setTrack("video",true); else if(c==="a0")setTrack("audio",false); else if(c==="a1")setTrack("audio",true); }
+
+window.forceReconnect=function(){
+  if(!code) return;
+  try{ if(ws){ ws.onclose=null; ws.close(); } }catch(e){}
+  connect();
+};
 
 $("btnSee").onclick=()=>{ seeOn=!seeOn; $("btnSee").classList.toggle("on",seeOn); $("remote").style.visibility=seeOn?"visible":"hidden"; sendSig({type:"cmd",c:seeOn?"v1":"v0"}); };
 $("btnHear").onclick=()=>{ hearOn=!hearOn; $("btnHear").classList.toggle("on",hearOn); $("remote").muted=!hearOn; sendSig({type:"cmd",c:hearOn?"a1":"a0"}); };
