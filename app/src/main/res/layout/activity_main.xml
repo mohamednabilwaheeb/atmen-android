@@ -32,7 +32,7 @@
             android:id="@+id/btnCam"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📷 Appareil maison (caméra)"
+            android:text="Appareil maison"
             android:textSize="18sp"
             android:backgroundTint="#2E7D5B"
             android:textColor="#FFFFFF"
@@ -42,7 +42,7 @@
             android:id="@+id/btnView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="👁️ Mon téléphone (suivi)"
+            android:text="Mon téléphone (suivi)"
             android:textSize="18sp"
             android:backgroundTint="#1F6FEB"
             android:textColor="#FFFFFF" />
