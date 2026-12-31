@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1020790289019",
+    "project_id": "atmen-family",
+    "storage_bucket": "atmen-family.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1020790289019:android:6bea0f9e7b993c968568de",
+        "android_client_info": {
+          "package_name": "com.atmen.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDPRVxeaBhZeiRs8p6tYE9VHFCDRJoDVzw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
