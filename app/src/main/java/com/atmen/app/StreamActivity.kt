@@ -74,6 +74,8 @@ class StreamActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         handler.removeCallbacks(leave)
+        // أول ما الشاشة ترجع تتفتح، نتأكد إن الاتصال بالسيرفر لسه شغّال
+        web.evaluateJavascript("window.forceReconnect && window.forceReconnect();", null)
     }
 
     override fun onStop() {
