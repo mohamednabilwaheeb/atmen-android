@@ -23,6 +23,8 @@
  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#555;margin-left:6px;vertical-align:middle}
  .dot.ok{background:#2ecc71}.dot.wait{background:#e0a106}
  .hide{display:none}
+ .note:empty{display:none}
+ #camDot{display:none}
  .note{font-size:12px;color:var(--sub);background:#14171d;border-radius:10px;padding:10px;margin-top:12px;line-height:1.8}
 </style>
 </head>
@@ -42,8 +44,7 @@
 
  <div id="camRun" class="hide">
    <h1>📷 جهاز البيت</h1>
-   <div class="status"><span id="camDot" class="dot wait"></span> <span id="camStat">...</span></div>
-   <div class="card"><p class="sub" id="camInfo" style="margin:0">مستني الدخول — الكاميرا هتفتح وقت ما حد يدخل بس.</p></div>
+   <div class="status"><span id="camDot" class="dot wait"></span> <span id="camStat"></span></div>
    <audio id="talkback" autoplay playsinline></audio>
  </div>
 
@@ -72,7 +73,7 @@ let role=(location.hash||"").replace("#","")||"viewer";
 let ws=null,pc=null,localStream=null,micStream=null,facing="environment",code="";
 let seeOn=true,hearOn=true,talkOn=false;
 
-if(role==="home"){ $("title").textContent="📷 جهاز البيت"; $("desc").textContent="اكتب كود سري وسيبه شغّال."; $("go").textContent="تشغيل"; $("go").className="b-cam"; $("setupNote").textContent="الكاميرا مش هتفتح غير وقت ما تدخل من موبايلك."; }
+if(role==="home"){ $("title").textContent="📷 جهاز البيت"; $("desc").textContent=""; $("go").textContent="تشغيل"; $("go").className="b-cam"; }
 else { $("title").textContent="👁️ المتابعة"; $("desc").textContent="اكتب نفس الكود اللي في جهاز البيت."; }
 
 try{ const saved=localStorage.getItem("atmen_code"); if(saved) $("code").value=saved; }catch(e){}
@@ -90,9 +91,9 @@ function show(id){ ["setup","camRun","viewRun"].forEach(x=>$(x).classList.toggle
 function connect(){
   show(role==="home"?"camRun":"viewRun");
   const st=role==="home"?"camStat":"viewStat", dt=role==="home"?"camDot":"viewDot";
-  $(st).textContent="بيتصل بالسيرفر... (أول مرة ممكن ياخد دقيقة)";
+  $(st).textContent=role==="home"?"":"بيتصل بالسيرفر... (أول مرة ممكن ياخد دقيقة)";
   ws=new WebSocket(SERVER);
-  ws.onopen=()=>{ ws.send(JSON.stringify({type:"join",room:code,role:role})); $(st).textContent=role==="home"?"جاهز ومستني الدخول":"مستني جهاز البيت..."; $(dt).className="dot ok"; };
+  ws.onopen=()=>{ ws.send(JSON.stringify({type:"join",room:code,role:role})); $(st).textContent=role==="home"?"":"مستني جهاز البيت..."; $(dt).className="dot ok"; };
   ws.onclose=ev=>{ handlePeerLeft(); $(st).textContent="الاتصال اتقطع"; $(dt).className="dot"; if(ev.code!==4000) setTimeout(connect,5000); };
   ws.onerror=()=>{ $(st).textContent="خطأ في الاتصال بالسيرفر"; $(dt).className="dot"; };
   ws.onmessage=async ev=>{
@@ -145,7 +146,7 @@ async function homeOnOffer(sdp){
   const ans=await pc.createAnswer();
   await pc.setLocalDescription(ans);
   sendSig({type:"answer",sdp:pc.localDescription});
-  $("camStat").textContent="🔴 حد بيتابع دلوقتي"; $("camInfo").textContent="الكاميرا شغّالة دلوقتي لأن حد داخل.";
+  $("camStat").textContent="🔴";
 }
 
 function handlePeerLeft(){
@@ -153,7 +154,7 @@ function handlePeerLeft(){
   if(role==="home"){
     if(pc){ pc.close(); pc=null; }
     if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
-    $("camStat").textContent="جاهز ومستني الدخول"; $("camInfo").textContent="مستني الدخول — الكاميرا هتفتح وقت ما حد يدخل بس.";
+    $("camStat").textContent="";
     if(app) app.sessionEnded();
   } else {
     if(pc){ pc.close(); pc=null; }
