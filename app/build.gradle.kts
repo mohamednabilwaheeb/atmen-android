@@ -11,8 +11,20 @@ android {
         applicationId = "com.atmen.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.2"
+        // رقم البناء في GitHub = رقم النسخة
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 2
+        versionName = "0.3"
+    }
+
+    // مفتاح توقيع ثابت (من أسرار GitHub) عشان التحديث يتقبل
+    val keystorePassword = System.getenv("KEYSTORE_PASSWORD")
+    if (!keystorePassword.isNullOrEmpty() && file("atmen.keystore").exists()) {
+        signingConfigs.getByName("debug") {
+            storeFile = file("atmen.keystore")
+            storePassword = keystorePassword
+            keyAlias = "atmen"
+            keyPassword = keystorePassword
+        }
     }
 
     buildTypes {
@@ -42,6 +54,7 @@ dependencies {
 
     implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
     implementation("com.google.firebase:firebase-messaging")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }
 
 // Firebase بيتفعّل أول ما ملف google-services.json يتحط
